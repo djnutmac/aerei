@@ -1,625 +1,257 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cielo sopra Vigevano</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --sky1:#0d1b3a;--sky2:#2b3f7a;--ink:#fff;--cloud:#ffffff22;
-  --w-drift:-20px;
-}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#0a0f1f;font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif}
-body{display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
-.poster{
-  position:relative;container-type:size;width:min(100vw,177.78vh);aspect-ratio:16/9;overflow:hidden;color:var(--ink);
-  background:linear-gradient(var(--sky1),var(--sky2));transition:background 2s;
-}
-
-/* Fasi di luce solare */
-.poster[data-t=day]{--sky1:#4aa8f0;--sky2:#bfe6ff;--cloud:#ffffffcc}
-.poster[data-t=dusk]{--sky1:#5b3d8f;--sky2:#ffa870;--cloud:#ffd9c299}
-.poster[data-t=night]{--sky1:#0b1534;--sky2:#2a3a78;--cloud:#8fa0d533}
-
-/* Meteo */
-.poster[data-weather=cloudy]{--cloud:#cbd5e1bb}
-.poster[data-weather=rain]{--sky1:#2a3b5c;--sky2:#4a5f82;--cloud:#5b6a82dd}
-.poster[data-weather=storm]{--sky1:#111625;--sky2:#1f283d;--cloud:#2c3547ee}
-.poster[data-weather=snow]{--sky1:#3b4d66;--sky2:#829bb8;--cloud:#e2e8f0ee}
-
-.stars{position:absolute;inset:0;opacity:0;transition:opacity 2s;z-index:1}
-.poster[data-t=night]:not([data-weather=rain]):not([data-weather=storm]) .stars{opacity:1}
-.star{position:absolute;width:.25cqw;height:.25cqw;background:#fff;border-radius:50%;animation:tw 3s infinite alternate}
-@keyframes tw{to{opacity:.2}}
-
-/* Sole / Luna */
-.orb{position:absolute;right:18.5cqw;top:6cqh;width:8.5cqw;height:8.5cqw;border-radius:50%;transition:all 2s;z-index:1}
-.poster[data-t=day] .orb{background:#ffd93b;box-shadow:0 0 0 1.2cqw #ffd93b55,0 0 0 2.6cqw #ffd93b33}
-.poster[data-t=dusk] .orb{background:#ff7a45;box-shadow:0 0 0 1.2cqw #ff7a4555;top:28cqh}
-.poster[data-t=night] .orb{background:#f4ecd0;box-shadow:inset -2.2cqw -.6cqw 0 #cfc5a0}
-.poster[data-weather=storm] .orb, .poster[data-weather=rain] .orb{opacity:0.35}
-
-/* Nuvole */
-#clouds{position:absolute;inset:0;z-index:2;pointer-events:none}
-.cl{position:absolute;height:4.2cqh;border-radius:5cqh;background:var(--cloud);animation:drift linear infinite}
-.cl::before,.cl::after{content:"";position:absolute;background:inherit;border-radius:50%}
-.cl::before{width:5.2cqh;height:5.2cqh;left:18%;top:-2.4cqh}
-.cl::after{width:7.5cqh;height:7.5cqh;left:42%;top:-3.8cqh}
-@keyframes drift{from{transform:translateX(-30cqw)}to{transform:translateX(130cqw)}}
-.windy .cl{animation-duration:18s!important}
-
-/* Effetti meteo */
-#weather-layer{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-.drop{
-  position:absolute;width:.15cqw;height:2.6cqh;background:linear-gradient(transparent,#ffffffcc);
-  border-radius:2px;animation:rain-fall linear infinite;
-}
-@keyframes rain-fall{
-  from{transform:translate3d(0,-10cqh,0)}
-  to{transform:translate3d(var(--w-drift),110cqh,0)}
-}
-.flake{
-  position:absolute;width:.6cqw;height:.6cqw;background:#ffffffdd;border-radius:50%;
-  filter:blur(0.5px);animation:snow-fall linear infinite;
-}
-@keyframes snow-fall{
-  0%{transform:translate3d(0,-5cqh,0)}
-  50%{transform:translate3d(calc(var(--w-drift) + 4cqw),55cqh,0)}
-  100%{transform:translate3d(var(--w-drift),110cqh,0)}
-}
-#lightning{position:absolute;inset:0;background:#eef5ff;opacity:0;pointer-events:none;z-index:4}
-.storm #lightning{animation:flash 6.5s infinite}
-@keyframes flash{
-  0%,91%,93%,95%,100%{opacity:0}
-  92%{opacity:.85}
-  94%{opacity:.6}
-}
-
-/* Intestazione */
-.top{position:absolute;left:4cqw;top:4cqh;font-size:2.2cqw;font-weight:600;opacity:.95;z-index:5}
-.top small{display:block;font-size:1.4cqw;font-weight:400;opacity:.8}
-.live{display:flex;gap:.8cqw;align-items:center;font-size:1.4cqw;font-weight:400;opacity:.85;margin-top:.4cqh}
-.dot{width:1.1cqw;height:1.1cqw;border-radius:50%;background:#ff4b4b;animation:pulse 1.4s infinite}
-@keyframes pulse{50%{opacity:.25}}
-.weather-tag{margin-left:.6cqw;font-size:1.2cqw;padding:.2cqh .8cqw;background:#ffffff1f;border-radius:2cqw}
-
-/* RADAR CIRCOLARE SU VIGEVANO */
-.radar-box{
-  position:absolute;right:3.2cqw;top:3.2cqh;width:13cqw;height:13cqw;border-radius:50%;
-  background:radial-gradient(circle, #08172ee6 0%, #030814f8 100%);
-  border:.24cqw solid #ffffff40;box-shadow:0 .8cqh 2cqh #000a, inset 0 0 1.2cqw #000000a0;
-  overflow:hidden;z-index:6;pointer-events:none;
-}
-.radar-circle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:.08cqw dashed #ffffff25;}
-.radar-circle.c1{width:33.3%;height:33.3%;}
-.radar-circle.c2{width:66.6%;height:66.6%;}
-.radar-circle.c3{width:99%;height:99%;border-style:solid;border-color:#ffffff35;}
-.radar-axis-h{position:absolute;top:50%;left:0;right:0;height:1px;background:#ffffff18;}
-.radar-axis-v{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#ffffff18;}
-.radar-sweep{
-  position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(from 0deg, transparent 0deg, transparent 300deg, #38bdf818 345deg, #38bdf850 360deg);
-  animation:radar-rotate 4s linear infinite;
-}
-@keyframes radar-rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.radar-home{
-  position:absolute;left:50%;top:50%;width:.5cqw;height:.5cqw;background:#38bdf8;
-  border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 .5cqw #38bdf8;z-index:3;
-}
-.radar-n{position:absolute;top:.3cqh;left:50%;transform:translateX(-50%);font-size:.7cqw;font-weight:700;color:#ff5a4d;z-index:4}
-#radar-targets{position:absolute;inset:0;z-index:5}
-.radar-ac{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center}
-.radar-ping{
-  position:absolute;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#ff383838;
-  border:.12cqw solid #ff3838;animation:radar-ping 1.2s infinite ease-out;
-}
-@keyframes radar-ping{0%{transform:scale(0.2);opacity:1}100%{transform:scale(1.8);opacity:0}}
-
-/* Aereo centrato in X e Y */
-#stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4}
-#plane{width:68cqw;filter:drop-shadow(0 1.6cqh 0 #0003);animation:bob 4.5s ease-in-out infinite}
-#plane.flip{transform:scaleX(-1)}
-#plane svg{width:100%;display:block;overflow:visible}
-@keyframes bob{50%{translate:0 -1.6cqh;rotate:-1.2deg}}
-.windy #plane{animation:bob 2.8s ease-in-out infinite, turb 0.4s ease-in-out infinite alternate}
-@keyframes turb{from{translate:0 -.3cqh}to{translate:0 .3cqh}}
-.prop{transform-origin:center;transform-box:fill-box;animation:spin .12s linear infinite}
-@keyframes spin{to{transform:scaleY(-1)}}
-
-/* Info volo */
-.info{
-  position:absolute;left:0;right:0;bottom:0;min-height:34cqh;padding:0 4cqw 3.5cqh;display:flex;flex-direction:column;justify-content:flex-end;
-  background:linear-gradient(#0000,#0b1020dd 50%);z-index:5;pointer-events:none;
-}
-.poster[data-t=day] .info{background:linear-gradient(#0000,#0b2a5add 50%)}
-.who{font-size:1.8cqw;font-weight:400;opacity:.9}
-.route{font-size:6.4cqw;font-weight:700;line-height:1.02;letter-spacing:-.02em;white-space:nowrap}
-.route i{font-style:normal;color:#ffd93b;padding:0 1.2cqw}
-.airports{font-size:1.7cqw;font-weight:500;opacity:.88;margin-top:.4cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.airports i{font-style:normal;color:#ffd93b;padding:0 .8cqw;opacity:.75}
-.stats{display:flex;gap:3.2cqw;font-size:2cqw;font-weight:600;margin-top:1cqh}
-.stats span{font-weight:400;opacity:.75;font-size:1.5cqw;margin-left:.4cqw}
-
-/* Bussola */
-.compass{position:absolute;right:4cqw;bottom:11cqh;width:7cqw;height:7cqw;border:.35cqw solid #fff9;border-radius:50%;display:grid;place-items:center;font-size:1.3cqw;z-index:5}
-.compass b{position:absolute;top:-2cqw;font-weight:600}
-.compass svg{width:3.6cqw;transition:transform 1s}
-
-/* Diagnostica in basso a destra */
-#status{position:absolute;right:4cqw;bottom:2.2cqh;max-width:50cqw;font-size:.95cqw;line-height:1.45;opacity:.8;text-align:right;z-index:5}
-#status .bad{color:#ff8a80;font-weight:600}
-#status .good{color:#9be59b;font-weight:600}
-
-#empty{position:absolute;inset:0;display:none;place-items:center;text-align:center;font-size:4cqw;font-weight:600;padding:0 8cqw;z-index:6}
-#empty small{display:block;font-weight:400;font-size:1.8cqw;opacity:.8;margin-top:1.2cqh}
-.idle #stage,.idle .info,.idle .compass{display:none}
-.idle #empty{display:grid}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚦 Traffico Barcellona (Open Data BCN)</title>
+    <style>
+        :root {
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #212529;
+            --muted: #6c757d;
+            --border: #dee2e6;
+            --accent: #0d6efd;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            background: var(--card-bg);
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            margin-bottom: 1.5rem;
+        }
+        .status-text {
+            font-size: 0.875rem;
+            color: var(--muted);
+        }
+        .status-text strong {
+            color: var(--text);
+        }
+        .refresh-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .refresh-btn:hover { opacity: 0.85; }
+        .table-wrapper {
+            background: var(--card-bg);
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            overflow-x: auto;
+            padding: 0.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        thead { background: #f1f3f5; }
+        th, td {
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--muted);
+        }
+        tbody tr:hover { background: #f8f9fa; }
+        .loading, .error {
+            text-align: center;
+            padding: 3rem;
+            color: var(--muted);
+        }
+        .error { color: #dc3545; }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e9ecef;
+            color: #495057;
+        }
+        .note {
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-<div class="poster idle" id="poster" data-t="night">
-  <div class="stars" id="stars"></div>
-  <div class="orb"></div>
-  <div id="clouds"></div>
-  <div id="weather-layer"></div>
-  <div id="lightning"></div>
-  
-  <div class="top">Il cielo sopra Vigevano
-    <div class="live">
-      <div class="dot"></div>
-      <span id="clock"></span>
-      <span class="weather-tag" id="weather-desc">Meteo…</span>
+    <div class="container">
+        <header>
+            <h1>🚦 Traffico a Barcellona</h1>
+            <p class="subtitle">Dati in tempo reale da Open Data BCN (file TRAMS_TRAMS.dat)</p>
+        </header>
+
+        <div class="status-bar">
+            <span class="status-text" id="status">Caricamento dati...</span>
+            <button class="refresh-btn" id="refreshBtn">🔄 Aggiorna ora</button>
+        </div>
+
+        <div class="table-wrapper" id="tableContainer">
+            <div class="loading">Scaricamento e analisi dei dati in corso...</div>
+        </div>
+
+        <p class="note">Fonte: Open Data BCN — Licenza CC BY 4.0. Aggiornamento automatico ogni 5 minuti.</p>
     </div>
-  </div>
 
-  <!-- RADAR CIRCOLARE SU VIGEVANO -->
-  <div class="radar-box">
-    <div class="radar-sweep"></div>
-    <div class="radar-circle c1"></div>
-    <div class="radar-circle c2"></div>
-    <div class="radar-circle c3"></div>
-    <div class="radar-axis-h"></div>
-    <div class="radar-axis-v"></div>
-    <div class="radar-n">N</div>
-    <div class="radar-home" title="Vigevano"></div>
-    <div id="radar-targets"></div>
-  </div>
+    <script>
+        const statusEl = document.getElementById('status');
+        const tableContainer = document.getElementById('tableContainer');
+        const refreshBtn = document.getElementById('refreshBtn');
 
-  <div id="stage"><div id="plane"></div></div>
-  <div class="info">
-    <div class="who" id="who"></div>
-    <div class="route" id="route"></div>
-    <div class="airports" id="airports"></div>
-    <div class="stats" id="stats"></div>
-  </div>
-  <div class="compass"><b>N</b>
-    <svg id="arrow" viewBox="0 0 20 20"><path d="M10 1 L16 18 L10 14 L4 18Z" fill="#ff5a4d"/></svg></div>
-  <div id="status"></div>
-  <div id="empty"><div><span id="emptyTxt">Cerco aerei sopra di te…</span><small>Resto in ascolto: appena ne passa uno lo disegno.</small></div></div>
-</div>
+        // URL diretto del file .dat (senza proxy)
+        const DAT_URL = 'https://opendata-ajuntament.barcelona.cat/data/dataset/8319c2b1-4c21-4962-9acd-6db4c5ff1148/resource/2d456eb5-4ea6-4f68-9794-2f3f1a58a933/download';
 
-<script>
-// ===== CONFIGURAZIONE =====
-const HOME = {lat:45.3158, lon:8.8573};   // Vigevano
-const RADIUS_NM = 20;
-const POLL_MS = 2000;                     // Polling aerei ogni 2 secondi
-const WORKER = "https://aerei.djnutmac.workers.dev".replace(/\/$/,"");
+        // Proxy CORS pubblico. allorigins.win è gratuito e non richiede chiavi.
+        // In caso di problemi, si può sostituire con un altro proxy (es. corsproxy.io).
+        const PROXY = 'https://api.allorigins.win/raw?url=';
 
-// ===== DIZIONARIO AEROPORTI PRINCIPALI =====
-const AIRPORTS = {
-  MXP:"Milano Malpensa", LIN:"Milano Linate", BGY:"Bergamo Orio al Serio", TRN:"Torino Caselle",
-  GOA:"Genova", VRN:"Verona", VCE:"Venezia Marco Polo", TSF:"Treviso", BLQ:"Bologna",
-  PSA:"Pisa", FLR:"Firenze", FCO:"Roma Fiumicino", CIA:"Roma Ciampino", NAP:"Napoli Capodichino",
-  BRI:"Bari", BDS:"Brindisi", PMO:"Palermo", CTA:"Catania", CAG:"Cagliari", OLB:"Olbia",
-  AHO:"Alghero", SUF:"Lamezia Terme", REG:"Reggio Calabria", TRS:"Trieste",
-  CDG:"Parigi Charles de Gaulle", ORY:"Parigi Orly", BVA:"Parigi Beauvais", NCE:"Nizza",
-  LYS:"Lione", MRS:"Marsiglia", LHR:"Londra Heathrow", LGW:"Londra Gatwick", STN:"Londra Stansted",
-  LTN:"Londra Luton", MAN:"Manchester", EDI:"Edimburgo", NCL:"Newcastle", BHX:"Birmingham",
-  FRA:"Francoforte", MUC:"Monaco di Baviera", BER:"Berlino", DUS:"Düsseldorf", HAM:"Amburgo",
-  AMS:"Amsterdam Schiphol", BRU:"Bruxelles", CRL:"Bruxelles Charleroi", ZRH:"Zurigo", GVA:"Ginevra",
-  BSL:"Basilea", VIE:"Vienna", MAD:"Madrid Barajas", BCN:"Barcellona El Prat", VLC:"Valencia",
-  AGP:"Malaga", PMI:"Palma di Maiorca", IBZ:"Ibiza", SVQ:"Siviglia", ALC:"Alicante",
-  LIS:"Lisbona", OPO:"Porto", ATH:"Atene", HER:"Creta", SKG:"Salonicco", IST:"Istanbul",
-  SAW:"Istanbul Sabiha", WAW:"Varsavia", KRK:"Cracovia", PRG:"Praga", BUD:"Budapest", DUB:"Dublino",
-  BOJ:"Burgas", VAR:"Varna", SOF:"Sofia",
-  JFK:"New York JFK", EWR:"New York Newark", MIA:"Miami", ORD:"Chicago", LAX:"Los Angeles",
-  DXB:"Dubai", AUH:"Abu Dhabi", DOH:"Doha", CAI:"Il Cairo", CMN:"Casablanca", TUN:"Tunisi"
-};
+        async function loadTrafficData() {
+            tableContainer.innerHTML = '<div class="loading">Scaricamento e analisi dei dati in corso...</div>';
+            statusEl.textContent = 'Caricamento...';
 
-// ===== LIVREE COMPAGNIE =====
-const L = {
-  EXS:["#e5e8ec","#d61828","#0b2545","Jet2.com"],
-  ITY:["#1f4aa8","#1f4aa8","#1fa35b","ITA Airways"],
-  RYR:["#f4f6fa","#113780","#ffd300","Ryanair"],
-  EZY:["#ffffff","#ff6a00","#ff6a00","easyJet"],
-  EJU:["#ffffff","#ff6a00","#ff6a00","easyJet"],
-  EZS:["#ffffff","#ff6a00","#ff6a00","easyJet Switzerland"],
-  WZZ:["#d81577","#19378c","#d81577","Wizz Air"],
-  WMT:["#d81577","#19378c","#d81577","Wizz Air Malta"],
-  DLH:["#f4f6fa","#001b44","#ffbf00","Lufthansa"],
-  AFR:["#f4f6fa","#002157","#e2272e","Air France"],
-  BAW:["#f4f6fa","#0b2341","#eb2226","British Airways"],
-  KLM:["#00a1de","#00a1de","#fff","KLM"],
-  UAE:["#f4f6fa","#d71920","#00732f","Emirates"],
-  QTR:["#f4f6fa","#5c0632","#5c0632","Qatar Airways"],
-  ETD:["#f4f6fa","#a38343","#4c4033","Etihad"],
-  SWR:["#f4f6fa","#e2272e","#e2272e","Swiss"],
-  VLG:["#f4f6fa","#ffcc00","#333333","Vueling"],
-  TAP:["#f4f6fa","#008749","#da291c","TAP Air Portugal"],
-  IBE:["#f4f6fa","#d7192d","#ffc400","Iberia"],
-  THY:["#f4f6fa","#c8102e","#232930","Turkish Airlines"],
-  AUA:["#f4f6fa","#e2272e","#e2272e","Austrian"],
-  SAS:["#bcc4cf","#00205b","#00205b","SAS"],
-  FIN:["#f4f6fa","#0b1560","#0b1560","Finnair"],
-  DAL:["#f4f6fa","#002855","#c01933","Delta"],
-  UAL:["#f4f6fa","#002244","#005da4","United"],
-  AAL:["#c8ccd2","#00467f","#c41230","American"],
-  ELY:["#f4f6fa","#00247d","#c5a059","El Al"],
-  CLX:["#f4f6fa","#00457c","#df1c24","Cargolux"],
-  FDX:["#501878","#ff6200","#501878","FedEx"],
-  UPS:["#351c15","#351c15","#ffb500","UPS"],
-  DHX:["#ffcc00","#d40511","#d40511","DHL"],
-  BCS:["#ffcc00","#d40511","#d40511","DHL Air"],
-  DHK:["#ffcc00","#d40511","#d40511","DHL UK"],
-  GEC:["#f4f6fa","#ffcc00","#001b44","Lufthansa Cargo"],
-  PGT:["#f4f6fa","#ef3926","#ffcc00","Pegasus Airlines"],
-  NOS:["#1d5fa8","#1d5fa8","#4aa8e8","Neos"],
-  SXS:["#f4f6fa","#f2c200","#e2272e","SunExpress"],
-  AEE:["#f4f6fa","#002b49","#0074bb","Aegean"],
-  EWG:["#f4f6fa","#990033","#003366","Eurowings"],
-  LOT:["#f4f6fa","#002244","#e2272e","LOT"],
-  TRA:["#f4f6fa","#00b140","#00b140","Transavia"],
-  TVF:["#f4f6fa","#00b140","#00b140","Transavia France"],
-  BEL:["#f4f6fa","#1d3a8a","#e2272e","Brussels Airlines"],
-  VOE:["#f4f6fa","#d7192d","#d7192d","Volotea"]
-};
-const DEF = ["#f4f6fa","#5f7fa8","#e2b03a","Volo"];
+            try {
+                // 1. Scarica il file .dat tramite proxy CORS
+                const proxiedUrl = PROXY + encodeURIComponent(DAT_URL);
+                const response = await fetch(proxiedUrl);
 
-// ===== TIPI VELIVOLO =====
-const WIDE = "A332 A333 A338 A339 A359 A35K A388 B744 B748 B772 B77L B77W B788 B789 B78X B763 B764 A306 A310 MD11".split(" ");
-const PROP = "AT43 AT45 AT72 AT75 AT76 DH8A DH8B DH8C DH8D SF34 E120 PC12 B190 SW4 C208".split(" ");
-const NAMES = {A319:"Airbus A319",A320:"Airbus A320",A20N:"Airbus A320neo",A321:"Airbus A321",A21N:"Airbus A321neo",
-  A332:"Airbus A330-200",A333:"Airbus A330-300",A359:"Airbus A350-900",A35K:"Airbus A350-1000",A388:"Airbus A380",
-  B737:"Boeing 737",B738:"Boeing 737-800",B739:"Boeing 737-900",B38M:"Boeing 737 MAX 8",B744:"Boeing 747-400",
-  B772:"Boeing 777-200",B77W:"Boeing 777-300ER",B788:"Boeing 787-8",B789:"Boeing 787-9",E190:"Embraer 190",
-  E195:"Embraer 195",BCS1:"Airbus A220-100",BCS3:"Airbus A220-300",AT72:"ATR 72",AT76:"ATR 72-600",DH8D:"Dash 8 Q400",
-  CRJ9:"CRJ-900",C172:"Cessna 172",PC12:"Pilatus PC-12"};
+                if (!response.ok) {
+                    throw new Error(`Errore HTTP: ${response.status}`);
+                }
 
-const $ = id => document.getElementById(id);
-const rad = d => d*Math.PI/180;
-const dist = (a,b,c,d)=>{const R=6371,x=rad(c-a),y=rad(d-b);
-  const h=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+                const text = await response.text();
+                const lines = text.trim().split('\n').filter(line => line.trim() !== '');
 
-function planeSVG(kind,[body,tail,acc]){
-  const wide = kind==="wide", prop = kind==="prop";
-  const h = wide?1.28:prop?.9:1, top = 58-26*h, bot = 58+26*h;
-  const eng = prop
-    ? `<rect x="238" y="74" width="34" height="16" rx="8" fill="#6d7686"/><g class="prop"><ellipse cx="392" cy="${58}" rx="5" ry="30" fill="#2b2f3a" opacity=".75"/></g>`
-    : `<rect x="212" y="${bot-4}" width="56" height="${wide?26:21}" rx="10" fill="#c9d0db" stroke="#7a8496" stroke-width="3"/>
-       <ellipse cx="214" cy="${bot+(wide?9:6)}" rx="5" ry="${wide?10:8}" fill="#4a5262"/>`;
-  const wing = prop ? `<polygon points="170,${top+4} 300,${top+4} 292,${top+14} 176,${top+14}" fill="#dfe4ec" stroke="#8a93a4" stroke-width="3"/>`
-    : `<polygon points="232,${58} 278,${58} 208,${bot+32} 170,${bot+32}" fill="${body==="#f4f6fa"?"#dfe4ec":body}" stroke="#8a93a4" stroke-width="3" stroke-linejoin="round"/>`;
-  const wins = Array.from({length:wide?20:15},(_,i)=>`<circle cx="${112+i*(wide?10.4:12.6)}" cy="${top+13}" r="2.7" fill="#4aa8e8" stroke="#1d3556" stroke-width="1.2"/>`).join("");
-  return `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">
-  <polygon points="78,${top+6} 38,${top-36} 66,${top-36} 128,${top+4}" fill="${tail}" stroke="#1d2433" stroke-width="3.5"/>
-  <polygon points="84,62 36,${bot-2} 62,${bot} 130,66" fill="${tail}" stroke="#1d2433" stroke-width="3.5" opacity=".9"/>
-  ${wing}
-  <path d="M60 ${58-6*h} C60 ${top+2} 92 ${top} 140 ${top} L310 ${top} C356 ${top} 394 ${58-8*h} 404 58 C394 ${58+10*h} 356 ${bot} 310 ${bot} L140 ${bot} C92 ${bot} 60 ${bot-4} 60 ${58+6*h} Z" fill="${body}" stroke="#1d2433" stroke-width="3.5"/>
-  <path d="M82 ${bot-9} L330 ${bot-9}" stroke="${acc}" stroke-width="${wide?9:7}" fill="none"/>
-  ${wins}
-  <path d="M352 ${top+6} Q376 ${top+7} 388 ${58-3} L352 ${58-3} Z" fill="#4aa8e8" stroke="#1d2433" stroke-width="2.5"/>
-  ${eng}
-  <path d="M110 ${top+4} Q200 ${top-1} 300 ${top+4}" stroke="#fff" stroke-width="3" opacity=".5" fill="none"/>
-  </svg>`;
-}
+                if (lines.length < 2) {
+                    throw new Error('Il file non contiene dati sufficienti.');
+                }
 
-// ===== RADAR CIRCOLARE (30 KM SU VIGEVANO) =====
-function updateRadar(aircraftList, activeHex) {
-  const MAX_KM = 30;
-  const container = $("radar-targets");
-  if (!container) return;
-  let html = "";
+                // 2. Rileva il separatore (punto e virgola o tab)
+                const firstLine = lines[0];
+                const separator = firstLine.includes(';') ? ';' : '\t';
 
-  (aircraftList || []).forEach(a => {
-    if (a.lat == null || a.lon == null) return;
-    const dLat = (a.lat - HOME.lat) * 111.132;
-    const dLon = (a.lon - HOME.lon) * 111.32 * Math.cos(HOME.lat * Math.PI / 180);
-    const distKm = Math.hypot(dLat, dLon);
-    if (distKm > MAX_KM) return;
+                // 3. Gestisci intestazioni (se presenti)
+                const firstLineFields = firstLine.split(separator).map(f => f.trim());
+                // Euristica: se la prima riga contiene parole come "tram", "codi", "estat", è un'intestazione
+                const hasHeaders = firstLineFields.some(f =>
+                    f.toLowerCase().includes('tram') ||
+                    f.toLowerCase().includes('codi') ||
+                    f.toLowerCase().includes('estat') ||
+                    f.toLowerCase().includes('descrip')
+                );
 
-    const xPct = 50 + (dLon / MAX_KM) * 47;
-    const yPct = 50 - (dLat / MAX_KM) * 47;
-    const isCurrent = (a.hex === activeHex);
-    const trk = a.track ?? a.true_heading ?? 0;
-    const col = isCurrent ? "#ff3838" : "#ffd000";
-    const sz = isCurrent ? "1.6cqw" : "1.2cqw";
+                const headers = hasHeaders
+                    ? firstLineFields
+                    : firstLineFields.map((_, i) => `Campo_${i + 1}`);
 
-    html += `
-      <div class="radar-ac" style="left:${xPct}%;top:${yPct}%;">
-        ${isCurrent ? '<div class="radar-ping"></div>' : ''}
-        <svg viewBox="0 0 24 24" style="width:${sz};height:${sz};transform:rotate(${trk}deg);filter:drop-shadow(0 1px 2px #000)">
-          <path d="M12 2 L15.5 10 L22 12.5 L22 14.5 L14 13.5 L14 19 L16 21 L16 22 L12 21 L8 22 L8 21 L10 19 L10 13.5 L2 14.5 L2 12.5 L8.5 10 Z" fill="${col}"/>
-        </svg>
-      </div>`;
-  });
-  container.innerHTML = html;
-}
+                const dataLines = hasHeaders ? lines.slice(1) : lines;
 
-// ===== GESTIONE METEO (Open-Meteo) =====
-function setSkyTheme(type, isWindy) {
-  const p = $("poster");
-  p.dataset.weather = type;
-  p.classList.toggle("windy", isWindy);
-  p.classList.toggle("storm", type === "storm");
+                // 4. Costruisci l'array di oggetti
+                const records = dataLines.map(line => {
+                    const values = line.split(separator).map(v => v.trim());
+                    const obj = {};
+                    headers.forEach((h, i) => { obj[h] = values[i] || ''; });
+                    return obj;
+                });
 
-  const drift = isWindy ? "-65px" : "-20px";
-  document.documentElement.style.setProperty("--w-drift", drift);
+                // 5. Aggiorna lo stato e mostra la tabella
+                const now = new Date().toLocaleString('it-IT');
+                statusEl.innerHTML = `Ultimo aggiornamento: <strong>${now}</strong> • <span class="badge">${records.length} record</span>`;
 
-  const wLayer = $("weather-layer");
-  wLayer.innerHTML = "";
-  if (type === "rain" || type === "storm") {
-    const count = type === "storm" ? 55 : 35;
-    for (let i = 0; i < count; i++) {
-      const drop = document.createElement("div");
-      drop.className = "drop";
-      drop.style.left = `${Math.random() * 110 - 5}%`;
-      drop.style.top = `${Math.random() * -30}%`;
-      drop.style.animationDuration = `${0.45 + Math.random() * 0.35}s`;
-      drop.style.animationDelay = `${Math.random() * 2}s`;
-      wLayer.appendChild(drop);
-    }
-  } else if (type === "snow") {
-    for (let i = 0; i < 40; i++) {
-      const flake = document.createElement("div");
-      flake.className = "flake";
-      flake.style.left = `${Math.random() * 110 - 5}%`;
-      flake.style.top = `${Math.random() * -30}%`;
-      flake.style.animationDuration = `${2.5 + Math.random() * 3}s`;
-      flake.style.animationDelay = `${Math.random() * 3}s`;
-      flake.style.transform = `scale(${0.5 + Math.random()})`;
-      wLayer.appendChild(flake);
-    }
-  }
-}
+                renderTable(records, headers);
 
-async function fetchWeather() {
-  try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${HOME.lat}&longitude=${HOME.lon}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m&timezone=auto`;
-    const r = await fetch(url);
-    if (!r.ok) return;
-    const j = await r.json();
-    const c = j.current;
-    if (!c) return;
+            } catch (error) {
+                console.error('Errore:', error);
+                statusEl.textContent = 'Errore nel caricamento';
+                tableContainer.innerHTML = `
+                    <div class="error">
+                        ❌ ${error.message}<br>
+                        <small>Il proxy CORS potrebbe essere temporaneamente non disponibile. Riprova tra poco.</small>
+                    </div>`;
+            }
+        }
 
-    const code = c.weather_code;
-    const wind = c.wind_speed_10m || 0;
-    const gusts = c.wind_gusts_10m || wind;
-    const temp = Math.round(c.temperature_2m);
-    const isWindy = wind >= 28 || gusts >= 38;
+        function renderTable(records, headers) {
+            if (!records || records.length === 0) {
+                tableContainer.innerHTML = '<div class="loading">Nessun dato disponibile.</div>';
+                return;
+            }
 
-    let type = "clear", desc = "Sereno";
-    if (code === 0) { type = "clear"; desc = "Sereno"; }
-    else if (code >= 1 && code <= 2) { type = "clear"; desc = "Poco nuvoloso"; }
-    else if (code === 3) { type = "cloudy"; desc = "Coperto"; }
-    else if (code === 45 || code === 48) { type = "cloudy"; desc = "Nebbia"; }
-    else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
-      type = "rain"; desc = code >= 65 ? "Pioggia forte" : "Pioggia";
-    } else if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
-      type = "snow"; desc = "Neve";
-    } else if (code >= 95) {
-      type = "storm"; desc = "Temporale";
-    }
+            let html = '<table><thead><tr>';
+            headers.forEach(h => { html += `<th>${h}</th>`; });
+            html += '</tr></thead><tbody>';
 
-    if (isWindy) desc += " · Vento";
-    $("weather-desc").textContent = `${temp}°C · ${desc}`;
-    setSkyTheme(type, isWindy);
-  } catch (e) {
-    $("weather-desc").textContent = "Meteo locale";
-  }
-}
+            records.forEach(row => {
+                html += '<tr>';
+                headers.forEach(h => {
+                    let val = row[h] || '';
+                    // Evidenzia lo stato del traffico se il campo contiene "estat" o "state"
+                    if (h.toLowerCase().includes('estat') || h.toLowerCase().includes('state')) {
+                        const lower = val.toString().toLowerCase();
+                        if (lower.includes('dens') || lower.includes('congest') || lower.includes('alt')) {
+                            val = `<span style="color:#dc3545;font-weight:600;">${val}</span>`;
+                        } else if (lower.includes('fluid') || lower.includes('baix')) {
+                            val = `<span style="color:#198754;font-weight:600;">${val}</span>`;
+                        }
+                    }
+                    html += `<td>${val}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            tableContainer.innerHTML = html;
+        }
 
-function skyPhase(){
-  const h=new Date().getHours()+new Date().getMinutes()/60;
-  const m=new Date().getMonth();
-  const rise=m>9||m<2?7.4:m>3&&m<8?6:6.7, set=m>9||m<2?17:m>3&&m<8?20.6:18.6;
-  if(h>rise+.7&&h<set-.7)return"day";
-  if(h>rise-.7&&h<set+.7)return"dusk";
-  return"night";
-}
+        // Carica subito e poi ogni 5 minuti
+        loadTrafficData();
+        setInterval(loadTrafficData, 5 * 60 * 1000);
 
-function buildSky(){
-  $("stars").innerHTML=Array.from({length:70},()=>`<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*55}%;animation-delay:${Math.random()*3}s"></i>`).join("");
-  $("clouds").innerHTML=Array.from({length:6},(_,i)=>`<div class="cl" style="width:${13+Math.random()*12}cqw;top:${6+Math.random()*36}cqh;animation-duration:${65+i*22}s;animation-delay:-${i*20}s"></div>`).join("");
-}
-
-function tick(){
-  $("poster").dataset.t = skyPhase();
-  $("clock").textContent = "in diretta · " + new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
-}
-
-function formatAirport(ap, code) {
-  if (code && AIRPORTS[code]) return AIRPORTS[code];
-  if (ap) {
-    const city = ap.municipality || "";
-    let name = ap.name || "";
-    name = name.replace(/\b(International Airport|Intercontinental Airport|Airport|Aeroporto Internazionale|Aeroporto di|Aeroporto)\b/gi, "").trim();
-    if (city && name && !name.toLowerCase().includes(city.toLowerCase())) {
-      return `${city} (${name})`;
-    }
-    return name || city || ap.iata_code || code || "";
-  }
-  return code || "";
-}
-
-const routeCache={};
-async function getRoute(cs){
-  if(!cs)return null;
-  if(cs in routeCache)return routeCache[cs];
-  try{
-    const r=await fetch(`${WORKER}/route?cs=${cs}`);
-    const j=await r.json();
-    return routeCache[cs]=j.response&&j.response.flightroute||null;
-  }catch(e){return routeCache[cs]=null;}
-}
-
-let st1="", diagLine="";
-function paint(){$("status").innerHTML=st1+(diagLine?"<br>"+diagLine:"");}
-function setSt(t){st1=t;paint();}
-
-async function runDiag(){
-  try{
-    const r=await fetch(`${WORKER}/diag?lat=${HOME.lat.toFixed(3)}&lon=${HOME.lon.toFixed(3)}`);
-    const j=await r.json();
-    diagLine=j.map(x=>x.ok?`<span class="good">${x.name} ✓${x.n!=null?" "+x.n+" aerei":""} ${x.ms}ms</span>`
-      :`<span class="bad">${x.name} ✗ ${x.err||("HTTP "+x.status)}</span>`).join(" · ");
-  }catch(e){diagLine=`<span class="bad">diagnostica offline</span>`;}
-  paint();
-}
-
-async function fetchAircraft(){
-  try{
-    const r=await fetch(`${WORKER}/ac?lat=${HOME.lat.toFixed(3)}&lon=${HOME.lon.toFixed(3)}&dist=${RADIUS_NM}`);
-    const j=await r.json();
-    if(!r.ok)throw new Error(j.error||"HTTP "+r.status);
-    setSt(`<span class="good">worker ✓</span> · <b>${j.srcName}</b> · ${j.ac.length} aerei`);
-    return j.ac;
-  }catch(e){
-    setSt(`<span class="bad">worker ✗ ${e.message}</span>`);
-    return null;
-  }
-}
-
-let current=null;
-let lastList=[];
-
-function pick(list){
-  const cand=list.filter(a=>a.lat!=null&&typeof a.alt_baro==="number"&&a.alt_baro>200&&(a.seen_pos==null||a.seen_pos<60)).map(a=>{
-    const d=dist(HOME.lat,HOME.lon,a.lat,a.lon), alt=a.alt_baro*0.0003048;
-    return {a,s:Math.hypot(d,alt)};}).sort((x,y)=>x.s-y.s);
-  if(!cand.length)return null;
-  const keep=cand.find(c=>c.a.hex===current);
-  return (keep&&keep.s<cand[0].s*1.6?keep:cand[0]).a;
-}
-
-function kindOf(a){
-  const t=a.t||"";
-  if(WIDE.includes(t)||a.category==="A5")return"wide";
-  if(PROP.includes(t)||a.category==="A1"||a.category==="A7")return"prop";
-  return"narrow";
-}
-
-async function render(a){
-  current=a.hex;
-  const cs=(a.flight||"").trim(), pre=cs.slice(0,3);
-
-  // Aggiorna radar evidenziando l'aereo corrente in rosso
-  updateRadar(lastList, current);
-
-  // PRIORITÀ TRATTA: Flightradar24 in diretta
-  let origIata = a.orig_iata || "";
-  let destIata = a.dest_iata || "";
-  let o = null, d = null, fr = null;
-
-  if(!origIata || !destIata){
-    fr = await getRoute(cs);
-    if(fr && fr.origin && fr.destination){
-      o = fr.origin;
-      d = fr.destination;
-      if(!origIata) origIata = o.iata_code || "";
-      if(!destIata) destIata = d.iata_code || "";
-    }
-  }
-
-  const liv = L[pre] || DEF;
-  const airline = (L[pre] ? L[pre][3] : null) || (fr && fr.airline && fr.airline.name) || "Volo";
-  const el = $("plane");
-  const trk = a.track ?? a.true_heading ?? 0;
-
-  el.innerHTML = planeSVG(kindOf(a), liv);
-  el.classList.toggle("flip", trk > 180 && trk < 360);
-
-  $("who").textContent = [airline, cs, NAMES[a.t]||a.t].filter(Boolean).join("  ·  ");
-
-  // Codici IATA in grande
-  if(origIata && destIata){
-    $("route").innerHTML = `${origIata} <i>→</i> ${destIata}`;
-  } else {
-    $("route").innerHTML = cs || "Volo in transito";
-  }
-
-  // Nome aeroporti sotto
-  const origName = formatAirport(o, origIata);
-  const destName = formatAirport(d, destIata);
-  if(origName && destName){
-    $("airports").innerHTML = `${origName} <i>→</i> ${destName}`;
-    $("airports").style.display = "block";
-  } else if(origName || destName){
-    $("airports").textContent = origName || destName;
-    $("airports").style.display = "block";
-  } else {
-    $("airports").textContent = "";
-    $("airports").style.display = "none";
-  }
-
-  // Quota e velocità
-  const vr = a.baro_rate ?? a.geom_rate ?? 0;
-  let st = vr > 250 ? "in salita" : (vr < -250 ? "in discesa" : "in quota");
-  if (a.alt_baro < 8000 && (destIata === "MXP" || destIata === "LIN" || destIata === "BGY")) {
-    st = vr < -100 ? "in atterraggio" : "in avvicinamento";
-  }
-
-  const km = dist(HOME.lat, HOME.lon, a.lat, a.lon);
-  $("stats").innerHTML = `<div>${Math.round(a.alt_baro*0.3048)}<span>m</span></div><div>${Math.round((a.gs||0)*1.852)}<span>km/h</span></div><div>${st}</div><div>${km.toFixed(1)}<span>km da te</span></div>`;
-  $("arrow").style.transform = `rotate(${trk}deg)`;
-  $("poster").classList.remove("idle");
-}
-
-async function loop(){
-  const list = await fetchAircraft();
-  if(list){
-    lastList = list;
-    const a = pick(list);
-    if(a) {
-      await render(a);
-    } else {
-      current = null;
-      updateRadar(lastList, null);
-      $("emptyTxt").textContent = "Nessun aereo sopra di te";
-      $("poster").classList.add("idle");
-    }
-  } else if(!current){
-    updateRadar([], null);
-    $("emptyTxt").textContent = "Non riesco a leggere i dati dei voli";
-    $("poster").classList.add("idle");
-  }
-  setTimeout(loop, POLL_MS);
-}
-
-function toggleFS(){
-  const d = document, el = d.documentElement;
-  const on = d.fullscreenElement || d.webkitFullscreenElement;
-  try{
-    if(on){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); }
-    else{ const f = el.requestFullscreen||el.webkitRequestFullscreen; if(f) f.call(el,{navigationUI:"hide"}); }
-  }catch(e){}
-}
-document.addEventListener("click", toggleFS);
-document.addEventListener("keydown", e => { if(e.key === "f" || e.key === "F") toggleFS(); });
-
-buildSky();
-tick();
-setInterval(tick, 30000);
-
-// Meteo ogni 5 minuti (Open-Meteo)
-fetchWeather();
-setInterval(fetchWeather, 300000);
-
-loop();
-setTimeout(() => { runDiag(); setInterval(runDiag, 180000); }, 2000);
-</script>
+        // Pulsante di aggiornamento manuale
+        refreshBtn.addEventListener('click', loadTrafficData);
+    </script>
 </body>
 </html>
