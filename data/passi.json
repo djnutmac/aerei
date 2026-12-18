@@ -1,43 +1,43 @@
 {
   "source": "https://www.strassen.gr.ch/",
   "endpoint": "https://www.strassen.gr.ch/Map/GetRoadStatus",
-  "updatedAt": null,
+  "updatedAt": "2026-12-18T22:45:40Z",
   "passes": [
     {
       "id": "bernina",
       "name": "Bernina",
-      "status": "unknown",
-      "detail": "In attesa del primo aggiornamento automatico.",
-      "reportedAt": null,
-      "road": null,
-      "icon": null
+      "status": "limited",
+      "detail": "Berninastrasse: Innevato tra Punt Muragl e/ed Lagalb. 18.12.26 08:28",
+      "reportedAt": "2026-12-18T08:28:35.33",
+      "road": "Berninastrasse:",
+      "icon": "images states schneebedeckt svg"
     },
     {
       "id": "forcola",
       "name": "Forcola",
-      "status": "unknown",
-      "detail": "In attesa del primo aggiornamento automatico.",
-      "reportedAt": null,
-      "road": null,
-      "icon": null
+      "status": "closed",
+      "detail": "Forcola-di-Livigno-Strasse: Chiusura invernale tra La Motta e/ed Forcola di Livigno, Confine nazionale CH/I. Chiusura invernale a partire dal 27.11.2026 / dalle ore 24:00. 13.11.26 14:01",
+      "reportedAt": "2026-11-13T14:01:59",
+      "road": "Forcola-di-Livigno-Strasse:",
+      "icon": "images states wintersperre svg"
     },
     {
       "id": "maloja",
       "name": "Maloja",
-      "status": "unknown",
-      "detail": "In attesa del primo aggiornamento automatico.",
-      "reportedAt": null,
-      "road": null,
-      "icon": null
+      "status": "limited",
+      "detail": "Malojastrasse: Innevato tra Silvaplana e/ed Maloja. 18.12.26 16:39",
+      "reportedAt": "2026-12-18T16:39:56.4566667",
+      "road": "Malojastrasse:",
+      "icon": "images states schneebedeckt svg"
     },
     {
       "id": "julier",
       "name": "Julier",
-      "status": "unknown",
-      "detail": "In attesa del primo aggiornamento automatico.",
-      "reportedAt": null,
-      "road": null,
-      "icon": null
+      "status": "limited",
+      "detail": "N29 Julierstrasse: Innevato tra Bivio e/ed Silvaplana. 18.12.26 03:30",
+      "reportedAt": "2026-12-18T03:30:36.1933333",
+      "road": "N29 Julierstrasse:",
+      "icon": "images states schneebedeckt svg"
     }
   ]
 }
